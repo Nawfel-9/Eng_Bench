@@ -1,0 +1,25 @@
+---
+import Fig from '../Fig.astro';
+const zig = (x: number, y: number) => `M${x} ${y}l4-7 8 14 8-14 8 14 8-14 8 14 4-7`;
+---
+<Fig n={1} h={270} alt="A circuit diagram and a question are sent to a local model. The last line of its reply is read and compared with the known answer.">
+  <Fragment slot="art">
+    {[['a', 'Diagram and question', 0], ['b', 'Local model', 300], ['c', 'Reply', 490]].map(([k, t, x]) => <g><text x={x} y="18" class="p">{k}</text><text x={+x + 16} y="18" class="h">{t}</text></g>)}
+    <rect x="0" y="34" width="230" height="130" class="tmodel" />
+    <path d={`M40 90V56H60${zig(60, 56).slice(1).replace(/^60 56/, '')}H132${zig(132, 56).slice(1).replace(/^132 56/, '')}H200V140H40V106`} class="l" />
+    <path d="M26 90H54M33 100H47" class="l" style="stroke-width:2" />
+    <text x="62" y="101" class="s">12 V</text><text x="84" y="80" class="s c">4 Ω</text><text x="156" y="80" class="s c">8 Ω</text>
+    <text x="0" y="188">What is the current?</text><text x="0" y="206" class="s">two decimal places</text>
+    <path d="M240 104H292" class="l" marker-end="url(#a1)" />
+    <rect x="300" y="60" width="130" height="88" rx="6" class="box" style="stroke:var(--grid);fill:var(--grid-soft)" />
+    {[0, 1, 2].map((i) => <g>{[0, 1, 2, 3].slice(0, i === 1 ? 4 : 3).map((j) => { const n = i === 1 ? 4 : 3; return <circle cx={330 + i * 35} cy={104 + (j - (n - 1) / 2) * 18} r="5" class="fgrid" />; })}</g>)}
+    <text x="365" y="172" class="s c">runs on your own card</text><text x="365" y="190" class="s c">through llama.cpp</text>
+    <path d="M438 104H482" class="l" marker-end="url(#a1)" />
+    <rect x="490" y="34" width="250" height="130" class="tmodel" />
+    <text x="504" y="62">The resistors are in series,</text><text x="504" y="80">so the total is 12 Ω.</text><text x="504" y="98">I = 12 / 12 = 1 A.</text>
+    <rect x="498" y="118" width="60" height="26" class="tsun" /><text x="508" y="136" class="h">1.00</text><text x="568" y="136" class="s">only this line is graded</text>
+    <path d="M528 148V200" class="l sun" marker-end="url(#as1)" />
+    <rect x="490" y="206" width="250" height="40" class="box" style="stroke:var(--sun)" /><text x="615" y="231" class="c">1.00 = 1.00, correct</text>
+  </Fragment>
+  <slot />
+</Fig>

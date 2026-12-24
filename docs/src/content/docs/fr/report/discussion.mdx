@@ -1,0 +1,28 @@
+---
+title: Discussion
+description: Ce que le banc d’essai peut dire, et ce qu’il ne peut pas dire.
+---
+
+## Ce que sa construction a appris
+
+**La notation fait partie de l’expérience.** Une version antérieure du lecteur lisait mal certaines réponses justes, comme les nombres en notation scientifique. Le score mesurait alors autant le lecteur que le modèle. Les réponses sont gardées en entier et peuvent toujours être notées de nouveau.
+
+**Les données publiques doivent être vérifiées.** Les questions en double étaient faciles à manquer, car les deux parties se chargent sans erreur.
+
+## Limites
+
+| Limite | Conséquence |
+|---|---|
+| Aucun résultat publié | Le banc d’essai est prêt, mais les modèles ne sont pas encore classés |
+| Un seul jeu de données | Un bon score sur EEE-Bench ne garantit pas une bonne lecture de plans industriels |
+| Questions publiques | Les modèles ont pu les voir pendant leur entraînement |
+| Précision réduite | Les fichiers 8 bits peuvent être un peu plus faibles que les modèles d’origine |
+| Trois modèles utilisent un module image général | Leurs scores peuvent dépendre de leur prise en charge par llama.cpp |
+| Pas de points partiels | Une bonne méthode avec une erreur de calcul vaut zéro |
+
+## Suite possible
+
+1. **Lancer les six modèles** sur l’ensemble de test et publier le tableau.
+2. **Ajouter un essai sans image**, pour mesurer ce que le schéma apporte vraiment.
+3. **Donner une marge d’erreur.** Avec 2 288 questions de test, l’incertitude est d’environ 2 points de pourcentage pour un modèle proche de 50 %.
+4. **Séparer la lecture du calcul**, en vérifiant si les valeurs citées dans l’explication correspondent au schéma.

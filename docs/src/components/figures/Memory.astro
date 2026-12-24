@@ -1,0 +1,12 @@
+---
+import Fig from '../Fig.astro';
+const rows = [['Gemma 4 E4B', 8.4], ['MiniCPM-V 2.6 8B', 8.51], ['InternVL3.5 8B', 8.74], ['Qwen3-VL 8B', 9.19], ['Llama 3.2 Vision 11B', 11.49], ['Pixtral 12B', 12.94]] as const;
+const X = (v: number) => 170 + v * 33;
+---
+<Fig n={5} h={260} alt="The files of the six models take between 8 and 13 GB, below the 16 GB of the target graphics card.">
+  <Fragment slot="art">
+    {rows.map(([t, v], i) => <g><text x="156" y={32 + i * 34} class="e">{t}</text><rect x="170" y={16 + i * 34} width={X(v) - 170} height="22" class="tgrid" /><text x={X(v) + 8} y={32 + i * 34}>{v.toFixed(1)}</text></g>)}
+    <path d="M170 8V220" class="l" /><path d={`M${X(16)} 8V220`} class="l sun" style="stroke-width:2.4" /><text x={X(16) - 8} y="238" class="sunt e">16 GB card</text><text x="170" y="238" class="s">size of the files in GiB, 8-bit version with image module</text>
+  </Fragment>
+  <slot />
+</Fig>

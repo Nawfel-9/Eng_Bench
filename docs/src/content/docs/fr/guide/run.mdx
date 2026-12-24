@@ -1,0 +1,66 @@
+---
+title: Installer et lancer
+description: D’un dossier vide à un tableau de classement.
+---
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+Il faut Python 3.10 ou plus récent, une carte NVIDIA de 16 Go (8 Go pour les plus petites versions) et environ 10 Go d'espace disque par modèle.
+
+<Steps>
+
+1. **Installer**
+
+   Dans PowerShell :
+
+   ```powershell
+   git clone https://github.com/Nawfel-9/Eng_Bench
+   cd Eng_Bench
+   $env:CMAKE_ARGS="-DGGML_CUDA=on"
+   pip install llama-cpp-python
+   pip install pandas tqdm pillow scikit-learn matplotlib seaborn rouge-score nltk datasets
+   ```
+
+2. **Préparer les questions**, une seule fois
+
+   ```bash
+   python download_EEE_Bench.py
+   python scripts/build_index.py
+   python scripts/validate_images.py
+   python scripts/split_dataset.py
+   ```
+
+3. **Obtenir un modèle**
+
+   Dans `models/registry.py`, donnez à `MODELS_ROOT` le dossier où vous gardez les modèles. Affichez ensuite les commandes de téléchargement :
+
+   ```bash
+   python scripts/download_models.py
+   ```
+
+4. **Essayer sur 20 questions**
+
+   ```bash
+   python run_benchmark.py --model qwen3vl8b --split EEE_Bench/dev_split.csv --max 20
+   ```
+
+5. **Lancer le test et le noter**
+
+   ```bash
+   python run_benchmark.py --model qwen3vl8b
+   python evaluate_results.py --results results/qwen3vl8b_Q8_0_test_split_results.json
+   ```
+
+6. **Comparer plusieurs modèles**
+
+   ```bash
+   python compare_models.py
+   python plot_results.py
+   ```
+
+</Steps>
+
+<Aside type="tip" title="Mémoire insuffisante ?">
+Utilisez une version plus petite du modèle avec `--quant Q4_K_M`, ou réduisez `n_ctx` dans le registre.
+</Aside>
+
+Les exemples de notation de ce site viennent de `python docs/evaluation/evaluate.py`, qui ne demande ni modèle ni données.

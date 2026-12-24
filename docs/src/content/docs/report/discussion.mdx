@@ -1,0 +1,28 @@
+---
+title: Discussion
+description: What the benchmark can and cannot say.
+---
+
+## What was learned while building it
+
+**Grading is part of the experiment.** An earlier version of the reader misread some correct answers, such as numbers in scientific notation. The score then measured the reader as much as the model. Replies are kept in full, so they can always be graded again.
+
+**Public data needs checking.** The duplicated questions were easy to miss because both parts load without error.
+
+## Limits
+
+| Limit | Consequence |
+|---|---|
+| No published results | The benchmark is ready, but models are not ranked yet |
+| One dataset | A good score on EEE-Bench does not guarantee good reading of industrial drawings |
+| Public questions | Models may have seen them during training |
+| Reduced precision | The 8-bit files can be slightly weaker than the original models |
+| Three models use a general image module | Their scores may depend on how well llama.cpp supports them |
+| No partial credit | A correct method with an arithmetic error scores zero |
+
+## Next steps
+
+1. **Run the six models** on the test set and publish the table.
+2. **Add a text-only run**, without the image, to measure how much the diagram really contributes.
+3. **Report a margin of error.** With 2,288 test questions, the uncertainty is about 2 percentage points for a model near 50%.
+4. **Separate reading from calculation**, by checking whether the values quoted in the explanation match the diagram.

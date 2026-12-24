@@ -1,0 +1,36 @@
+---
+title: De la question à la réponse
+description: Le message envoyé au modèle, et la lecture de sa réponse.
+---
+import Prompt from '../../../../components/figures/Prompt.astro';
+
+## Construire le message
+
+<Prompt>Un message complet, en anglais comme les questions. Seule la dernière partie dépend du type de réponse.</Prompt>
+
+Le modèle peut expliquer son raisonnement, ce qui aide en général pour les calculs, mais doit finir par la réponse seule sur la dernière ligne. La réponse reste ainsi utile à une personne et facile à noter par un programme.
+
+La température est de 0 : le modèle prend toujours le mot le plus probable. Des essais répétés donnent presque les mêmes réponses.
+
+## Lire la réponse
+
+Les modèles n'obéissent pas toujours. Le lecteur connaît les écarts habituels.
+
+| Type | Règle | Exemple | Lu comme |
+|---|---|---|---|
+| Lettre | la lettre seule sur la dernière ligne | `B` | `B` |
+| | sinon après « answer is » ou « option » | `... so the answer is (C).` | `C` |
+| | sinon la dernière majuscule de A à H | `\boxed{D}` | `D` |
+| Nombre décimal | le dernier nombre, arrondi comme demandé | `The power is 1,250.5 W` | `1250.50` |
+| | les puissances de dix sont comprises | `tau = 2.2e-2 s` | `0.022` |
+| Nombre entier | le dernier nombre | `It needs 3.0 flip-flops` | `3` |
+| | jamais arrondi | `About 3.7` | `3.7`, noté faux |
+| Liste | le dernier groupe entre parenthèses | `The outputs are (0, 1, 1, 0)` | `(0, 1, 1, 0)` |
+
+Les règles sont fixes et ne demandent pas de second modèle. Le mot « A » en début de phrase, comme dans « A resistor divider », n'est pas pris pour l'option A.
+
+## Tourner pendant des heures
+
+Un essai complet demande des milliers d'appels. Le résultat est enregistré après chaque question ; un essai interrompu reprend donc où il s'est arrêté. Les questions terminées par une erreur sont essayées de nouveau.
+
+Chaque combinaison de modèle, de précision, de questions et de programme a son propre fichier de résultats, ce qui empêche de mélanger deux essais différents.

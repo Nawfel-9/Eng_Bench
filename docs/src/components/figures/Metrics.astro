@@ -1,0 +1,18 @@
+---
+import Fig from '../Fig.astro';
+import data from '../../data/results.json';
+const s = data.scores as Record<string, any>;
+const rows = [['explained', 'Right, with an explanation', true], ['short', 'Right, one number only', true], ['other format', 'Right, written "1 A"', true], ['wrong', 'Wrong', false], ['wrong but mentions it', 'Wrong, but quotes "1.00"', false]] as const;
+const cols = [['accuracy', 'final answer'], ['exact', 'exact match'], ['contains', 'contains'], ['f1', 'token F1'], ['bleu', 'BLEU'], ['rouge', 'ROUGE-L']] as const;
+---
+<Fig n={4} h={270} alt="Six scores for five replies. Only the final answer score separates the three right replies from the two wrong ones.">
+  <Fragment slot="art">
+    {cols.map(([k, t], j) => <text x={272 + j * 88} y="30" class={j ? 's c' : 'h c'}>{t}</text>)}
+    {rows.map(([k, t, ok], i) => <g>
+      <text x="0" y={66 + i * 42}>{t}</text>
+      {cols.map(([c], j) => { const v = s[k][c]; return <g><rect x={232 + j * 88} y={42 + i * 42} width="80" height="36" class="fgrid" opacity={0.06 + v * 0.8} /><text x={272 + j * 88} y={65 + i * 42} class="c" style={v > 0.6 ? 'fill:var(--paper);font-weight:600' : ''}>{Number.isInteger(v) ? v : v.toFixed(2)}</text></g>; })}
+    </g>)}
+    <rect x="228" y="38" width="88" height="212" class="l sun" style="stroke-width:2.2" /><path d="M0 164H756" class="l dash" />
+  </Fragment>
+  <slot />
+</Fig>

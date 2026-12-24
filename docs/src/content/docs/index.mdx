@@ -1,0 +1,28 @@
+---
+title: Can a local model read a circuit?
+description: A benchmark of vision-language models on electrical engineering diagrams.
+---
+import Overview from '../../components/figures/Overview.astro';
+
+<p class="byline">Naoufal El Khamkhoumi</p>
+
+<p class="abstract">Eng_Bench asks vision-language models questions about circuits, logic diagrams and waveforms, and grades their answers. Everything runs on one computer with a 16 GB graphics card, so no diagram leaves it.</p>
+
+<Overview>One question, from the diagram to the grade.</Overview>
+
+## At a glance
+
+| Question | Answer |
+|---|---|
+| What are the models tested on? | The 2,860 questions of the public EEE-Bench dataset, each with a diagram. |
+| Which models are ready to run? | Six, from Gemma 4 E4B to Pixtral 12B. |
+| How is an answer graded? | Only the last line counts, and it is compared by value: `1`, `1.0` and `1.00` are the same answer. |
+| Which model is best? | **Not known yet.** No results are published in this repository. |
+
+This site describes the method, so that anyone can run the benchmark and trust its scores.
+
+## Where to start
+
+- To see what is asked, read [The task](./report/task/).
+- To understand why grading is delicate, go to [Scoring](./report/scoring/).
+- To run a model, open [Install and run](./guide/run/).

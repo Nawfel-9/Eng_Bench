@@ -1,0 +1,66 @@
+---
+title: Install and run
+description: From an empty folder to a ranked table.
+---
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+You need Python 3.10 or newer, an NVIDIA card with 16 GB of memory (8 GB for the smallest versions) and about 10 GB of disk space per model.
+
+<Steps>
+
+1. **Install**
+
+   In PowerShell:
+
+   ```powershell
+   git clone https://github.com/Nawfel-9/Eng_Bench
+   cd Eng_Bench
+   $env:CMAKE_ARGS="-DGGML_CUDA=on"
+   pip install llama-cpp-python
+   pip install pandas tqdm pillow scikit-learn matplotlib seaborn rouge-score nltk datasets
+   ```
+
+2. **Prepare the questions**, once
+
+   ```bash
+   python download_EEE_Bench.py
+   python scripts/build_index.py
+   python scripts/validate_images.py
+   python scripts/split_dataset.py
+   ```
+
+3. **Get a model**
+
+   Set `MODELS_ROOT` in `models/registry.py` to the folder where you keep models. Then print the download commands:
+
+   ```bash
+   python scripts/download_models.py
+   ```
+
+4. **Try it on 20 questions**
+
+   ```bash
+   python run_benchmark.py --model qwen3vl8b --split EEE_Bench/dev_split.csv --max 20
+   ```
+
+5. **Run the test and grade it**
+
+   ```bash
+   python run_benchmark.py --model qwen3vl8b
+   python evaluate_results.py --results results/qwen3vl8b_Q8_0_test_split_results.json
+   ```
+
+6. **Compare several models**
+
+   ```bash
+   python compare_models.py
+   python plot_results.py
+   ```
+
+</Steps>
+
+<Aside type="tip" title="Out of memory?">
+Use a smaller version of the model with `--quant Q4_K_M`, or reduce `n_ctx` in the registry.
+</Aside>
+
+The grading examples of this site come from `python docs/evaluation/evaluate.py`, which needs neither a model nor the dataset.

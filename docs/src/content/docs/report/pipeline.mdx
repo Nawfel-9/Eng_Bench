@@ -1,0 +1,36 @@
+---
+title: From question to answer
+description: The message sent to the model, and how its reply is read.
+---
+import Prompt from '../../../components/figures/Prompt.astro';
+
+## Building the message
+
+<Prompt>A complete message. Only the last part depends on the kind of answer.</Prompt>
+
+The model may explain its reasoning, which usually helps with calculations, but must end with the answer alone on the last line. This makes the reply useful to a person and easy to grade by a program.
+
+The temperature is 0: the model always takes its most likely word. Repeated runs give almost the same replies.
+
+## Reading the reply
+
+Models do not always obey. The reader knows the usual deviations.
+
+| Kind | Rule | Example | Read as |
+|---|---|---|---|
+| Letter | the letter alone on the last line | `B` | `B` |
+| | otherwise after "answer is" or "option" | `... so the answer is (C).` | `C` |
+| | otherwise the last capital from A to H | `\boxed{D}` | `D` |
+| Decimal number | the last number, rounded as requested | `The power is 1,250.5 W` | `1250.50` |
+| | powers of ten are understood | `tau = 2.2e-2 s` | `0.022` |
+| Whole number | the last number | `It needs 3.0 flip-flops` | `3` |
+| | never rounded | `About 3.7` | `3.7`, graded as wrong |
+| List | the last group in brackets | `The outputs are (0, 1, 1, 0)` | `(0, 1, 1, 0)` |
+
+The rules are fixed and need no second model. The word "A" at the start of a sentence, as in "A resistor divider", is not mistaken for option A.
+
+## Running for hours
+
+A complete run takes thousands of calls. The result is saved after every question, so an interrupted run continues where it stopped. Questions that ended with an error are tried again.
+
+Each combination of model, precision, question set and program has its own result file, which prevents two different runs from being mixed.

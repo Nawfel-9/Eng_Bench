@@ -1,0 +1,17 @@
+---
+import Fig from '../Fig.astro';
+---
+<Fig n={3} h={300} alt="The message sent to the model: a role, the image, the original question and an instruction about the last line.">
+  <Fragment slot="art">
+    <rect x="190" y="8" width="540" height="58" class="tgrid" /><text x="206" y="32">You are an expert electrical and electronics engineer.</text><text x="206" y="50">Use only the information visible in the diagram and the question.</text>
+    <text x="174" y="34" class="h e">Role</text><text x="174" y="51" class="s e">same for all questions</text>
+    <rect x="190" y="74" width="540" height="58" class="tmodel" /><path d="M210 112h20l6-10 10 20 10-20 10 20 6-10h20" class="l" /><text x="320" y="108" class="s">the diagram, unchanged</text>
+    <text x="174" y="108" class="h e">Image</text>
+    <rect x="190" y="140" width="540" height="74" class="tmodel" /><text x="206" y="164">What is the current in A? Hint: Please answer the question requiring</text><text x="206" y="182">a floating-point number with <tspan class="gridt" font-weight="600">two decimal places.</tspan></text>
+    <text x="174" y="174" class="h e">Question</text><text x="174" y="191" class="s e">from the dataset</text>
+    <path d="M430 188V228" class="l grid" marker-end="url(#ag3)" /><text x="442" y="206" class="s">sets the instruction</text>
+    <rect x="190" y="234" width="540" height="58" class="tsun" /><text x="206" y="258">Give a brief technical explanation. On the last line, write only the</text><text x="206" y="276">final numeric answer with exactly two decimal places.</text>
+    <text x="174" y="260" class="h e">Instruction</text><text x="174" y="277" class="s e">added by the project</text>
+  </Fragment>
+  <slot />
+</Fig>

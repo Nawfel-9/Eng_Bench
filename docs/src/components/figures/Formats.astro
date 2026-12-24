@@ -1,0 +1,12 @@
+---
+import Fig from '../Fig.astro';
+const rows = [['one letter', 2059], ['one decimal', 537], ['whole number', 205], ['two decimals', 56], ['three decimals', 2], ['list of values', 1]] as const;
+const X = (v: number) => 170 + (v / 2059) * 480;
+---
+<Fig n={2} h={230} alt="Seven questions in ten are multiple choice. Most others ask for a number with one decimal.">
+  <Fragment slot="art">
+    {rows.map(([t, v], i) => <g><text x="156" y={32 + i * 34} class="e">{t}</text><rect x="170" y={16 + i * 34} width={Math.max(X(v) - 170, 1.5)} height="22" class={i ? 'tgrid' : 'fgrid'} /><text x={Math.max(X(v), 172) + 8} y={32 + i * 34}>{v.toLocaleString('en')}</text><text x={Math.max(X(v), 172) + 54} y={32 + i * 34} class="s">{v > 20 ? `${Math.round((v / 2860) * 100)}%` : ''}</text></g>)}
+    <path d="M170 8V218" class="l" />
+  </Fragment>
+  <slot />
+</Fig>

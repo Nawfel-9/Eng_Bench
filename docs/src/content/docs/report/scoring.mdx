@@ -1,0 +1,33 @@
+---
+title: Scoring
+description: Why the final answer is the only score to trust.
+---
+import Metrics from '../../../components/figures/Metrics.astro';
+
+The project calculates six scores. Five compare texts, as is common in language tasks. The sixth, **final answer accuracy**, compares only the value read on the last line.
+
+<Metrics>Five replies to the question of figure 1, whose correct answer is 1.00. Computed with the functions of the project.</Metrics>
+
+The example shows what goes wrong with the usual scores:
+
+- **Exact match** rejects a correct reply as soon as it contains an explanation.
+- **Contains** accepts a wrong reply that mentions the right number, and rejects "1 A".
+- **Token F1, BLEU and ROUGE-L** give a wrong reply about the same score as a correct explained one. They reward short replies, not right ones.
+
+Only final answer accuracy separates the first three replies from the last two. **Use it to compare models.** The other scores remain available for studying the style of the replies.
+
+## Comparing by value
+
+Two answers are equal if they mean the same thing:
+
+| Kind | Equal | Different |
+|---|---|---|
+| Letter | `b` and `(B)` | `B` and `C` |
+| Decimal number | `1`, `1.0` and `1.00`, after rounding as requested | `1.00` and `1.01` |
+| List | `(0, 1, 1)` and `(0,1,1)` | `(0, 1)` and `(0, 1, 1)` |
+
+There is no tolerance. An answer wrong in the last requested decimal is wrong, even if the method was right.
+
+## Other results
+
+The program also records the average time per question and the share of questions that ended with an error. `compare_models.py` then ranks all models, and `plot_results.py` draws accuracy against time.

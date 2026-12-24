@@ -61,7 +61,7 @@ EEE_Bench/
 | CUDA | 12.x | 12.4+ |
 | Python | 3.10 | 3.11+ |
 
-> **Note**: All 8 models at their per-model optimal quant fit within 16 GB VRAM. Only one model is loaded at a time — each `run_benchmark.py` invocation loads, runs, and releases the model when the process exits.
+> **Note**: All 6 models at their per-model optimal quant fit within 16 GB VRAM. Only one model is loaded at a time — each `run_benchmark.py` invocation loads, runs, and releases the model when the process exits.
 
 ---
 
@@ -98,7 +98,7 @@ pip install pandas tqdm pillow scikit-learn matplotlib seaborn rouge-score nltk
 **FOR NOW**, the benchmark uses data hosted on Hugging Face at [https://huggingface.co/datasets/afdsafas/EEE-Bench](https://huggingface.co/datasets/afdsafas/EEE-Bench). You can download it by running:
 
 ```bash
-python scripts/download_EEE_Bench.py
+python download_EEE_Bench.py
 ```
 
 These one-time scripts build and validate the dataset index.
@@ -139,7 +139,6 @@ The `default_quant` per model is chosen as the highest quality level whose total
 
 | Key | Display Name | Params | Default Quant | Est. VRAM | Chat Handler |
 |-----|--------------|--------|---------------|-----------|--------------|
-| `qwen3vl4b` | Qwen3-VL 4B Instruct | 4B | **Q8_0** | ~4.8 GB | Qwen3VLChatHandler |
 | `gemma4e4b` | Gemma 4 E4B | ~4B eff. | **Q8_0** | ~6 GB | Gemma4ChatHandler |
 | `minicpmv` | MiniCPM-V 2.6 8B | 8B | **Q8_0** | ~10 GB | MiniCPMv26ChatHandler |
 | `qwen3vl8b` | Qwen3-VL 8B Instruct | 8B | **Q8_0** | ~9.2 GB | Qwen3VLChatHandler |
@@ -165,9 +164,10 @@ GGUF files are downloaded from HuggingFace and stored at `F:\Models\LLAMA\`.
 
 > **Note:** If you want to download models to a different directory, you must update the `MODELS_ROOT` constant in `models/registry.py` before running the download script or the benchmark.
 
-### Option A: Run the master download script
+### Option A: Generate and run a download script
 
 ```powershell
+python scripts/download_models.py --output scripts/download_all_models.ps1
 .\scripts\download_all_models.ps1
 ```
 
@@ -194,7 +194,6 @@ python scripts/download_models.py --output scripts/download_all_models.ps1  # wr
 
 ```
 F:\Models\LLAMA\
-├── Qwen3-VL-4B-Instruct\
 ├── Qwen3-VL-8B-Instruct\
 ├── Llama-3.2-11B-Vision-Instruct\
 ├── MiniCPM-V-2_6\
@@ -356,11 +355,10 @@ python scripts/validate_images.py
 python scripts/split_dataset.py
 
 # Step 3 — smoke test on 20 samples with the fastest model
-python run_benchmark.py --model qwen3vl4b --split EEE_Bench/dev_split.csv --max 20
-python evaluate_results.py --results results/qwen3vl8b_Q8_0_test_split_results.json
+python run_benchmark.py --model gemma4e4b --split EEE_Bench/dev_split.csv --max 20
+python evaluate_results.py --results results/gemma4e4b_Q8_0_dev_split_results.json
 
 # Step 4 — full benchmark, one model at a time (lightest to heaviest)
-python run_benchmark.py --model qwen3vl4b --split EEE_Bench/test_split.csv
 python run_benchmark.py --model gemma4e4b --split EEE_Bench/test_split.csv
 python run_benchmark.py --model minicpmv  --split EEE_Bench/test_split.csv
 python run_benchmark.py --model qwen3vl8b --split EEE_Bench/test_split.csv
@@ -537,7 +535,7 @@ training_args = SFTConfig(
 ## 12. Project File Structure
 
 ```
-Prototype/
+Eng_Bench/
 ├── run_benchmark.py            # Main entry point — runs inference for one model
 ├── evaluate_results.py         # Scores a results JSON against ground truth
 ├── compare_models.py           # Aggregates & ranks all model results
@@ -555,7 +553,6 @@ Prototype/
 │   ├── split_dataset.py        # One-time: stratified dev/test split
 │   ├── validate_images.py      # Checks image integrity
 │   ├── download_models.py      # Generates hf download commands
-│   └── download_all_models.ps1 # PowerShell script to download all GGUF models
 │
 ├── EEE_Bench/
 │   ├── images/                 # Technical diagram images
@@ -576,7 +573,6 @@ Prototype/
 All GGUF model files are stored at:
 ```
 F:\Models\LLAMA\
-├── Qwen3-VL-4B-Instruct\
 ├── Qwen3-VL-8B-Instruct\
 ├── Llama-3.2-11B-Vision-Instruct\
 ├── MiniCPM-V-2_6\
@@ -597,6 +593,7 @@ pip install llama-cpp-python
 pip install pandas tqdm pillow scikit-learn matplotlib seaborn rouge-score nltk
 
 # 2. Download models (edit the script to comment out quants you don't need)
+python scripts/download_models.py --output scripts/download_all_models.ps1
 .\scripts\download_all_models.ps1
 
 # 3. Prepare dataset
@@ -604,11 +601,10 @@ python scripts/build_index.py
 python scripts/split_dataset.py
 
 # 4. Sanity check (20 samples, fastest model)
-python run_benchmark.py --model qwen3vl4b --max 20
-python evaluate_results.py --results results/qwen3vl8b_Q8_0_test_split_results.json
+python run_benchmark.py --model gemma4e4b --max 20
+python evaluate_results.py --results results/gemma4e4b_Q8_0_test_split_results.json
 
 # 5. Full benchmark (lightest to heaviest)
-python run_benchmark.py --model qwen3vl4b --split EEE_Bench/test_split.csv
 python run_benchmark.py --model gemma4e4b --split EEE_Bench/test_split.csv
 python run_benchmark.py --model minicpmv  --split EEE_Bench/test_split.csv
 python run_benchmark.py --model qwen3vl8b --split EEE_Bench/test_split.csv
@@ -623,4 +619,4 @@ python plot_results.py
 
 ---
 
-*Start with `qwen3vl4b --max 20` to verify the full pipeline end-to-end, then run all 7 models in order from lightest to heaviest.*
+*Start with `gemma4e4b --max 20` to verify the full pipeline end-to-end, then run all 6 models in order from lightest to heaviest.*

@@ -1,0 +1,34 @@
+---
+title: La tâche
+description: Les questions, et un doublon qu’il a fallu retirer.
+---
+import Formats from '../../../../components/figures/Formats.astro';
+
+Un ingénieur reçoit rarement un problème en texte seul. Les valeurs sont écrites sur un schéma, et la réponse dépend des liaisons entre les composants. Un modèle doit lire le schéma, le comprendre, puis calculer.
+
+[EEE-Bench](https://huggingface.co/datasets/afdsafas/EEE-Bench) est un jeu public de questions de ce type en électricité et en électronique. Chaque entrée contient une image, une question et une réponse correcte.
+
+## Types de réponse
+
+<Formats>Les 2 860 questions, groupées selon la forme de réponse demandée.</Formats>
+
+La forme est annoncée dans la question elle-même, par exemple « please provide the correct option letter ». Le projet détecte ces phrases et s'en sert deux fois : pour écrire la consigne donnée au modèle, et pour lire sa réponse.
+
+Le choix multiple domine. Avec quatre options, un modèle qui devine a raison environ une fois sur quatre ; un score proche de 25 % sur ces questions ne montre donc aucune compréhension.
+
+## Deux copies des mêmes questions
+
+Le jeu est publié en deux parties, `test` avec 2 860 questions et `testmini` avec 572. Une version antérieure du projet téléchargeait les deux comme si elles étaient différentes.
+
+Une comparaison a montré que **les 572 questions de `testmini` sont déjà dans `test`**. Elles comptaient double, et une même question pouvait servir à ajuster la consigne puis à noter le modèle. Le projet ne télécharge plus que `test`.
+
+Si vous avez préparé les données avant ce changement, téléchargez-les de nouveau et reconstruisez l'index.
+
+## Développement et test
+
+| Ensemble | Part | Usage |
+|---|---|---|
+| Développement | 20 % | essayer des consignes et des réglages |
+| Test | 80 % | le score final, une seule fois |
+
+La division garde la même proportion de chaque type de réponse. Les types qui n'ont qu'une question vont dans l'ensemble de test.

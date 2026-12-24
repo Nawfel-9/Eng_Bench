@@ -1,0 +1,34 @@
+---
+title: The task
+description: The questions, and a duplicate that had to be removed.
+---
+import Formats from '../../../components/figures/Formats.astro';
+
+An engineer rarely receives a problem as text alone. The values are written on a schematic, and the answer depends on how the parts are connected. A model must read the diagram, understand it and then calculate.
+
+[EEE-Bench](https://huggingface.co/datasets/afdsafas/EEE-Bench) is a public dataset of such questions in electrical and electronics engineering. Each entry has an image, a question and one correct answer.
+
+## Kinds of answer
+
+<Formats>The 2,860 questions, grouped by the form of answer they ask for.</Formats>
+
+The form is announced in the question itself, for example "please provide the correct option letter". The project detects these phrases and uses them twice: to write the instruction given to the model, and to read its reply.
+
+Multiple choice dominates. With four options, a model that guesses is right about one time in four, so a score near 25% on those questions shows no understanding.
+
+## Two copies of the same questions
+
+The dataset is published in two parts, `test` with 2,860 questions and `testmini` with 572. An earlier version of this project downloaded both as if they were different.
+
+A comparison showed that **all 572 questions of `testmini` are already in `test`**. They were counted twice, and the same question could be used to adjust the prompt and then to grade the model. The project now downloads only `test`.
+
+If you prepared the data before this change, download it again and rebuild the index.
+
+## Development and test
+
+| Set | Share | Use |
+|---|---|---|
+| Development | 20% | trying prompts and settings |
+| Test | 80% | the final score, once |
+
+The division keeps the same proportion of each kind of answer. Kinds with a single question go to the test set.

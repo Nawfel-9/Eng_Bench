@@ -1,0 +1,28 @@
+---
+title: Un modèle local sait-il lire un circuit ?
+description: Un banc d’essai de modèles vision-langage sur des schémas d’électronique.
+---
+import Overview from '../../../components/figures/Overview.astro';
+
+<p class="byline">Naoufal El Khamkhoumi</p>
+
+<p class="abstract">Eng_Bench pose à des modèles vision-langage des questions sur des circuits, des schémas logiques et des signaux, puis note leurs réponses. Tout tourne sur un seul ordinateur avec une carte graphique de 16 Go : aucun schéma n'en sort.</p>
+
+<Overview>Une question, du schéma à la note.</Overview>
+
+## En bref
+
+| Question | Réponse |
+|---|---|
+| Sur quoi les modèles sont-ils testés ? | Les 2 860 questions du jeu public EEE-Bench, chacune avec un schéma. |
+| Quels modèles sont prêts ? | Six, de Gemma 4 E4B à Pixtral 12B. |
+| Comment une réponse est-elle notée ? | Seule la dernière ligne compte, et elle est comparée par sa valeur : `1`, `1.0` et `1.00` sont la même réponse. |
+| Quel modèle est le meilleur ? | **On ne le sait pas encore.** Aucun résultat n'est publié dans ce dépôt. |
+
+Ce site décrit la méthode, pour que chacun puisse lancer le banc d'essai et faire confiance à ses scores.
+
+## Par où commencer
+
+- Pour voir ce qui est demandé, lisez [La tâche](./report/task/).
+- Pour comprendre pourquoi la notation est délicate, allez à [Notation](./report/scoring/).
+- Pour lancer un modèle, ouvrez [Installer et lancer](./guide/run/).

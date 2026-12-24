@@ -12,8 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from evaluate_results import compute_bleu, compute_rouge_l, contains_match, exact_match, final_answer_match, token_f1
-from scripts.benchmark_utils import build_prompt, extract_final_answer, infer_answer_format
+from answers import answers_match, extract_final_answer, infer_answer_format
+from evaluate_results import grade
+from prompts import INSTRUCTIONS
 
 QUESTION = (
     "In the circuit shown, a 12 V source feeds R1 = 4 ohm and R2 = 8 ohm in series. What is the current in A? "
@@ -42,20 +43,16 @@ PARSER = [
 
 def main():
     kind = infer_answer_format(QUESTION)
-    results = {"format": kind, "prompt": build_prompt(QUESTION, kind), "scores": {}, "parser": []}
+    results = {"format": kind, "prompt": f"{QUESTION}\n\n{INSTRUCTIONS[kind]}", "scores": {}, "parser": []}
     print("format:", kind, "\n", results["prompt"], "\n", sep="")
-    for name, reply in REPLIES.items():
-        final = extract_final_answer(reply, kind)
-        row = {
-            "final": final, "accuracy": final_answer_match(final, TRUTH, kind), "exact": exact_match(reply, TRUTH),
-            "contains": contains_match(reply, TRUTH), "f1": round(token_f1(reply, TRUTH), 2),
-            "bleu": round(compute_bleu(reply, TRUTH), 2), "rouge": round(compute_rouge_l(reply, TRUTH), 2),
-        }
-        results["scores"][name] = row
-        print(f"{name:22}", row)
+    for title, reply in REPLIES.items():
+        row = {name: round(value, 2) if isinstance(value, float) else value
+               for name, value in grade(reply, TRUTH, kind).items()}
+        results["scores"][title] = row
+        print(f"{title:22}", row)
     for form, reply, truth in PARSER:
         final = extract_final_answer(reply, form)
-        ok = bool(final_answer_match(final, truth, form))
+        ok = answers_match(final, truth, form)
         results["parser"].append([form, reply, final, truth, ok])
         print(f"{form:16} {reply!r:58} -> {final!r:14} expected {truth!r:12} {'correct' if ok else 'wrong'}")
     target = ROOT / "docs" / "src" / "data" / "results.json"

@@ -1,0 +1,9 @@
+pandas
+tqdm
+matplotlib
+scikit-learn
+datasets
+pillow
+nltk
+rouge-score
+pytest

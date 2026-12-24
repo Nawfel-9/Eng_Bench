@@ -1,6 +1,6 @@
 ---
 title: Modèles et options
-description: Les six modèles, les deux façons de les lancer et les options principales.
+description: Les cinq modèles, leur fonctionnement et les options principales.
 ---
 import Memory from '../../../../components/figures/Memory.astro';
 
@@ -14,39 +14,43 @@ import Memory from '../../../../components/figures/Memory.astro';
 | `minicpmv` | MiniCPM-V 2.6 8B | `openbmb/MiniCPM-V-2_6-gguf` |
 | `qwen3vl8b` | Qwen3-VL 8B | `Qwen/Qwen3-VL-8B-Instruct-GGUF` |
 | `internvl35` | InternVL3.5 8B | `lmstudio-community/InternVL3_5-8B-GGUF` |
-| `llama32v` | Llama 3.2 Vision 11B | `leafspark/Llama-3.2-11B-Vision-Instruct-GGUF` |
 | `pixtral` | Pixtral 12B | `ggml-org/pixtral-12b-GGUF` |
 
-Pour ajouter un modèle, copiez une entrée de `MODEL_REGISTRY` dans `models/registry.py` et changez les noms de fichiers.
+Pour ajouter un modèle, ajoutez une ligne à `models.py` avec son nom et son dépôt. Le dépôt doit contenir des fichiers GGUF, avec un module image (`mmproj`), pour un modèle que llama.cpp prend en charge.
 
-## Deux façons de lancer
+Llama 3.2 Vision figurait dans une version antérieure de la liste. llama.cpp ne le prend pas en charge, il a donc été retiré.
 
-**Dans le programme**, avec llama-cpp-python. C'est le choix par défaut, sans rien d'autre à installer.
+## Fonctionnement
 
-**Par un serveur**, avec `llama-server` démarré à part. C'est utile quand le serveur accepte un modèle que le module Python ne connaît pas.
+`run_benchmark.py` démarre `llama-server`, le serveur de llama.cpp, et l'arrête à la fin. Le serveur télécharge le modèle au premier lancement et le garde. Il connaît aussi le format de conversation de chaque modèle.
+
+Pour utiliser vos propres fichiers ou réglages, démarrez le serveur vous-même et donnez son adresse :
 
 ```bash
-python run_benchmark.py --model qwen3vl8b --backend llama-server --server-url http://127.0.0.1:8080/v1
+llama-server -m model.gguf --mmproj mmproj.gguf --reasoning-budget 0 --port 8080
+python run_benchmark.py qwen3vl8b --server http://127.0.0.1:8080
 ```
+
+La clé sert alors seulement à nommer le fichier de résultats.
 
 ## Options principales
 
 | Option | Défaut | Sens |
 |---|---|---|
-| `--split` | ensemble de test | fichier de questions à utiliser |
-| `--quant` | `Q8_0` | précision : `Q8_0` est proche de l'original, `Q4_K_M` fait la moitié |
-| `--max` | toutes | s'arrêter après ce nombre de questions |
+| `--split` | `test` | questions à utiliser : `test` ou `dev` |
+| `--quant` | `Q8_0` | précision : `Q8_0` est proche de l'original, `Q4_K_M` fait la moitié (`Q4_0` pour Gemma) |
+| `--max` | toutes | ne poser que ce nombre de questions, tirées au hasard |
 | `--max-tokens` | 1024 | réponse la plus longue |
-| `--temperature` | 0 | au-dessus de 0, les réponses varient d'un essai à l'autre |
-| `--no-resume` | non | ignorer les réponses enregistrées et recommencer |
+| `--context` | 8192 | mémoire de la conversation, en tokens |
+| `--server` | aucun | adresse d'un `llama-server` déjà lancé |
 
 ## Le code
 
 | Fichier | Rôle |
 |---|---|
-| `run_benchmark.py` | envoie les questions et enregistre les réponses |
-| `prompts/task_prompts.py` | rôle et consignes |
-| `scripts/benchmark_utils.py` | détecte le type de réponse, lit et compare les réponses |
-| `evaluate_results.py` | les six scores |
-| `compare_models.py`, `plot_results.py` | classement et graphique |
-| `tests/` | vérifie le lecteur sur des réponses difficiles |
+| `prepare_data.py` | télécharge et répartit les questions |
+| `run_benchmark.py` | démarre le modèle, envoie les questions et enregistre les réponses |
+| `prompts.py`, `models.py` | rôle et consignes, liste des modèles |
+| `answers.py` | détecte le type de réponse, lit et compare les réponses |
+| `evaluate_results.py` | les six scores, le classement et le graphique |
+| `tests/` | vérifie le lecteur sur des réponses difficiles, et un essai complet avec un faux modèle |

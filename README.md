@@ -23,45 +23,39 @@ The models answer the 2,860 questions of the public [EEE-Bench](https://huggingf
 | `minicpmv` | MiniCPM-V 2.6 8B | 8.5 GiB |
 | `internvl35` | InternVL3.5 8B | 8.7 GiB |
 | `qwen3vl8b` | Qwen3-VL 8B | 9.2 GiB |
-| `llama32v` | Llama 3.2 Vision 11B | 11.5 GiB |
 | `pixtral` | Pixtral 12B | 12.9 GiB |
 
 ## Quick start
 
-```powershell
+```bash
 git clone https://github.com/Nawfel-9/Eng_Bench
 cd Eng_Bench
-$env:CMAKE_ARGS="-DGGML_CUDA=on"
-pip install llama-cpp-python
-pip install pandas tqdm pillow scikit-learn matplotlib seaborn rouge-score nltk datasets
+winget install ggml.llamacpp
+pip install -r requirements.txt
+
+python prepare_data.py                            # questions and images
+python run_benchmark.py qwen3vl8b --split dev --max 20
+python evaluate_results.py
 ```
 
-```bash
-python download_EEE_Bench.py          # questions and images
-python scripts/build_index.py
-python scripts/split_dataset.py
-python scripts/download_models.py     # prints the download commands; set MODELS_ROOT in models/registry.py first
-python run_benchmark.py --model qwen3vl8b --split EEE_Bench/dev_split.csv --max 20
-```
+`winget` installs [llama.cpp](https://github.com/ggml-org/llama.cpp) on Windows. On another system, see [its installation page](https://github.com/ggml-org/llama.cpp/blob/master/docs/install.md). The model is downloaded on its first run.
 
-The [guide](https://nawfel-9.github.io/Eng_Bench/guide/run/) covers the complete run, the comparison of several models and the use of `llama-server`.
-
-> If you prepared the data with an older version, run `download_EEE_Bench.py` and the two scripts again. It used to include 572 questions twice.
+The [guide](https://nawfel-9.github.io/Eng_Bench/guide/run/) covers the complete run and the comparison of several models.
 
 ## Structure
 
 | Path | Content |
 |---|---|
+| `prepare_data.py` | downloads the questions and divides them into two sets |
 | `run_benchmark.py` | asks the questions; an interrupted run continues where it stopped |
-| `evaluate_results.py`, `compare_models.py`, `plot_results.py` | scores, ranking and chart |
-| `models/registry.py` | the models |
-| `prompts/`, `scripts/` | instructions, reading of the answers, preparation of the data |
-| `tests/` | checks of the reader on difficult answers |
+| `evaluate_results.py` | grades the answers, ranks the models and draws the chart |
+| `models.py`, `prompts.py` | the models, and what they are told |
+| `answers.py` | reads and compares the answers |
+| `tests/` | automatic tests, without a model: `python -m pytest` |
 
 ## Documentation
 
 - **[Project report](https://nawfel-9.github.io/Eng_Bench/)**, in English and [French](https://nawfel-9.github.io/Eng_Bench/fr/): method, figures, measured results and limits.
-- Developer notes: [benchmark guide](VLM_Benchmark_Guide.md), [question pipeline](LLM_Question_Pipeline.md).
 
 ## Authors
 

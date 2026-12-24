@@ -19,5 +19,5 @@ export const altFr: Record<number, string> = {
   2: 'Sept questions sur dix sont à choix multiple. La plupart des autres demandent un nombre avec une décimale.',
   3: 'Le message envoyé au modèle : un rôle, l’image, la question d’origine et une consigne sur la dernière ligne.',
   4: 'Six scores pour cinq réponses. Seul le score de réponse finale sépare les trois réponses justes des deux fausses.',
-  5: 'Les fichiers des six modèles occupent entre 8 et 13 Go, moins que les 16 Go de la carte visée.',
+  5: 'Les fichiers des cinq modèles occupent entre 8 et 13 Go, moins que les 16 Go de la carte visée.',
 };

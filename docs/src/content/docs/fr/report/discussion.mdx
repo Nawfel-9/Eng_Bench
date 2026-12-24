@@ -17,12 +17,11 @@ description: Ce que le banc d’essai peut dire, et ce qu’il ne peut pas dire.
 | Un seul jeu de données | Un bon score sur EEE-Bench ne garantit pas une bonne lecture de plans industriels |
 | Questions publiques | Les modèles ont pu les voir pendant leur entraînement |
 | Précision réduite | Les fichiers 8 bits peuvent être un peu plus faibles que les modèles d’origine |
-| Trois modèles utilisent un module image général | Leurs scores peuvent dépendre de leur prise en charge par llama.cpp |
 | Pas de points partiels | Une bonne méthode avec une erreur de calcul vaut zéro |
 
 ## Suite possible
 
-1. **Lancer les six modèles** sur l’ensemble de test et publier le tableau.
+1. **Lancer les cinq modèles** sur l’ensemble de test et publier le tableau.
 2. **Ajouter un essai sans image**, pour mesurer ce que le schéma apporte vraiment.
 3. **Donner une marge d’erreur.** Avec 2 288 questions de test, l’incertitude est d’environ 2 points de pourcentage pour un modèle proche de 50 %.
 4. **Séparer la lecture du calcul**, en vérifiant si les valeurs citées dans l’explication correspondent au schéma.

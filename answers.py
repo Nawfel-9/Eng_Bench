@@ -1,7 +1,7 @@
+"""Detect the kind of answer a question asks for, read it in a reply, and compare it."""
+
 import re
 from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
-
-from prompts.task_prompts import USER_PROMPT, FORMAT_SUFFIXES
 
 
 def infer_answer_format(question: str) -> str:
@@ -19,12 +19,6 @@ def infer_answer_format(question: str) -> str:
     if "data array" in text or "array or tuple" in text or "araary" in text:
         return "array"
     return "other"
-
-
-def build_prompt(question: str, answer_format: str) -> str:
-    """Build the user-turn text: question body + format-specific suffix."""
-    suffix = FORMAT_SUFFIXES.get(answer_format, FORMAT_SUFFIXES["other"])
-    return USER_PROMPT.format(question=question.strip()) + suffix
 
 
 def normalize_text(text: str) -> str:
@@ -91,12 +85,11 @@ def _extract_option_letter(tail: str, full: str) -> str:
 
 
 def extract_final_answer(prediction: str, answer_format: str) -> str:
-    if not prediction or prediction.startswith("ERROR:"):
+    if not prediction.strip():
         return ""
 
-    lines = [line.strip() for line in str(prediction).splitlines() if line.strip()]
-    tail = lines[-1] if lines else str(prediction).strip()
-    full = str(prediction).strip()
+    full = prediction.strip()
+    tail = full.splitlines()[-1].strip()
 
     if answer_format == "multiple_choice":
         return _extract_option_letter(tail, full)
@@ -108,7 +101,8 @@ def extract_final_answer(prediction: str, answer_format: str) -> str:
             return ""
         if answer_format == "integer":
             # A non-integer reply stays as it is, so it is scored as wrong.
-            return format(value.to_integral_value(), "f") if value == value.to_integral_value() else format(value, "f")
+            whole = value.to_integral_value()
+            return format(whole if whole == value else value, "f")
         return quantize_decimal(value, _FLOAT_PLACES[answer_format])
 
     if answer_format == "array":

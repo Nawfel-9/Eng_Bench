@@ -10,57 +10,49 @@ Il faut Python 3.10 ou plus récent, une carte NVIDIA de 16 Go (8 Go pour les pl
 
 1. **Installer**
 
-   Dans PowerShell :
-
-   ```powershell
+   ```bash
    git clone https://github.com/Nawfel-9/Eng_Bench
    cd Eng_Bench
-   $env:CMAKE_ARGS="-DGGML_CUDA=on"
-   pip install llama-cpp-python
-   pip install pandas tqdm pillow scikit-learn matplotlib seaborn rouge-score nltk datasets
+   winget install ggml.llamacpp
+   pip install -r requirements.txt
    ```
+
+   `winget` installe llama.cpp sur Windows. Sur un autre système, voyez [sa page d'installation](https://github.com/ggml-org/llama.cpp/blob/master/docs/install.md).
 
 2. **Préparer les questions**, une seule fois
 
    ```bash
-   python download_EEE_Bench.py
-   python scripts/build_index.py
-   python scripts/validate_images.py
-   python scripts/split_dataset.py
+   python prepare_data.py
    ```
 
-3. **Obtenir un modèle**
-
-   Dans `models/registry.py`, donnez à `MODELS_ROOT` le dossier où vous gardez les modèles. Affichez ensuite les commandes de téléchargement :
+3. **Essayer un modèle sur 20 questions**
 
    ```bash
-   python scripts/download_models.py
+   python run_benchmark.py qwen3vl8b --split dev --max 20
+   python evaluate_results.py
    ```
 
-4. **Essayer sur 20 questions**
+   Le modèle est téléchargé au premier lancement.
+
+4. **Lancer le test**, pour chaque modèle à comparer
 
    ```bash
-   python run_benchmark.py --model qwen3vl8b --split EEE_Bench/dev_split.csv --max 20
+   python run_benchmark.py qwen3vl8b
+   python run_benchmark.py pixtral
    ```
 
-5. **Lancer le test et le noter**
+5. **Noter et classer**
 
    ```bash
-   python run_benchmark.py --model qwen3vl8b
-   python evaluate_results.py --results results/qwen3vl8b_Q8_0_test_split_results.json
+   python evaluate_results.py
    ```
 
-6. **Comparer plusieurs modèles**
-
-   ```bash
-   python compare_models.py
-   python plot_results.py
-   ```
+   Le classement s'affiche, et `results/` reçoit `scores.csv`, `details.csv` et `comparison.png`.
 
 </Steps>
 
 <Aside type="tip" title="Mémoire insuffisante ?">
-Utilisez une version plus petite du modèle avec `--quant Q4_K_M`, ou réduisez `n_ctx` dans le registre.
+Utilisez une version plus petite du modèle avec `--quant Q4_K_M`, ou raccourcissez la conversation avec `--context 4096`.
 </Aside>
 
 Les exemples de notation de ce site viennent de `python docs/evaluation/evaluate.py`, qui ne demande ni modèle ni données.

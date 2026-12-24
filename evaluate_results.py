@@ -6,8 +6,8 @@
 Writes results/scores.csv, results/details.csv and results/comparison.png.
 """
 
+import argparse
 import json
-import sys
 from pathlib import Path
 
 import matplotlib
@@ -92,4 +92,6 @@ def main(files: list[Path]) -> None:
 
 
 if __name__ == "__main__":
-    main([Path(name) for name in sys.argv[1:]] or sorted(RESULTS.glob("*.jsonl")))
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("files", nargs="*", type=Path, help="files to grade (default: everything in results/)")
+    main(parser.parse_args().files or sorted(RESULTS.glob("*.jsonl")))

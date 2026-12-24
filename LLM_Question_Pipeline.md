@@ -75,10 +75,10 @@ So each query is multimodal: diagram image + constructed text prompt.
 - File: `scripts/benchmark_utils.py`
 
 Parsing behavior by format:
-- `multiple_choice`: extract last standalone capital letter
-- `float_1dp/2dp/3dp`: extract last number and quantize to required decimals
-- `integer`: extract last integer
-- `array`: extract tuple-like expression if present
+- `multiple_choice`: the letter alone on the last line, else the letter after "answer is" / "option", else the last standalone capital A-H (ignoring the article "A")
+- `float_1dp/2dp/3dp`: extract last number (scientific notation and thousands separators included) and round to the required decimals
+- `integer`: extract last number; `3.0` becomes `3`, a non-integer such as `3.7` is kept and scored as wrong
+- `array`: extract the last `(...)` or `[...]` expression if present
 - `other`: use final non-empty line
 
 Saved in results JSON per sample:
@@ -134,9 +134,9 @@ flowchart TD
     J --> K[Runner sends image + prompt]
     K --> L[Model prediction]
     L --> M[extract_final_answer(prediction, answer_format)]
-    M --> N[results/<model>_results.json]
+    M --> N[results/<model>_<quant>_<split>_results.json]
     N --> O[evaluate_results.py]
-    O --> P[results/<model>_results_scored.csv]
+    O --> P[results/<model>_<quant>_<split>_results_scored.csv]
     P --> Q[final_answer_accuracy + text metrics]
 ```
 

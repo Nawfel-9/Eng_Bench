@@ -120,6 +120,11 @@ def _record_key(row: pd.Series | dict) -> str:
     return f"{image_id}::{question}"
 
 
+def _is_failed(row: dict) -> bool:
+    """Return True for rows whose inference raised an error."""
+    return bool(row.get("error")) or str(row.get("prediction", "")).startswith("ERROR:")
+
+
 def _load_existing_records(result_file: Path) -> list[dict]:
     """Load existing result records for resumable benchmarking."""
     if not result_file.exists():
@@ -366,8 +371,9 @@ def run_benchmark(
 
     output_path = Path(output_dir)
     output_path.mkdir(parents=True, exist_ok=True)
+    # One file per model, quantisation, split and backend, so runs never mix.
     suffix = "" if backend == "llama-cpp-python" else "_server"
-    result_file = output_path / f"{model_key}{suffix}_results.json"
+    result_file = output_path / f"{model_key}_{quant}_{Path(split_csv).stem}{suffix}_results.json"
 
     runner = _make_runner(
         backend=backend,
@@ -386,6 +392,10 @@ def run_benchmark(
     )
 
     records = _load_existing_records(result_file) if resume else []
+    failed = [row for row in records if _is_failed(row)]
+    if failed:
+        print(f"Retrying {len(failed)} rows that failed in an earlier run.")
+        records = [row for row in records if not _is_failed(row)]
     completed_keys = {_record_key(row) for row in records if "image_id" in row and "question" in row}
     if completed_keys:
         print(f"Resuming {result_file}: {len(completed_keys)} completed rows found.")

@@ -270,7 +270,9 @@ python run_benchmark.py --model qwen3vl8b --backend llama-server --server-url ht
 | `--server-timeout` | `300`               | HTTP timeout in seconds                          |
 | `--no-resume` | `false`                  | Ignore existing JSON and start from scratch      |
 
-By default, benchmark runs are resumable: existing rows in `results/<model>_results.json` are skipped, and progress is written after each sample. The `llama-server` backend writes to `results/<model>_server_results.json` so local and HTTP runs do not overwrite each other.
+By default, benchmark runs are resumable: successful rows in `results/<model>_<quant>_<split>_results.json` are skipped, rows that failed are retried, and progress is written after each sample. The `llama-server` backend adds `_server` before `_results.json`, so runs with a different backend, quantisation or split never mix.
+
+Files named `results/<model>_results.json` come from an older version. They can still be scored, but are not resumed. Re-run `evaluate_results.py` on them: earlier scores used a parser that misread some answers.
 
 ### Smoke test on the dev set
 
@@ -298,12 +300,12 @@ python run_benchmark.py --model pixtral   --split EEE_Bench/test_split.csv
 Score a single model's results JSON:
 
 ```bash
-python evaluate_results.py --results results/qwen3vl8b_results.json
+python evaluate_results.py --results results/qwen3vl8b_Q8_0_test_split_results.json
 ```
 
 **Output**:
 - Prints per-sample and aggregate metrics to stdout
-- Writes `results/qwen3vl8b_results_scored.csv`
+- Writes `results/qwen3vl8b_Q8_0_test_split_results_scored.csv`
 
 ### Metrics computed
 

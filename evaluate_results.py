@@ -7,7 +7,7 @@ import pandas as pd
 from nltk.translate.bleu_score import SmoothingFunction, sentence_bleu
 from rouge_score import rouge_scorer
 
-from scripts.benchmark_utils import extract_final_answer, normalize_text
+from scripts.benchmark_utils import answers_match, extract_final_answer, normalize_text
 
 
 def exact_match(pred: str, gt: str) -> int:
@@ -47,9 +47,7 @@ def compute_rouge_l(pred: str, gt: str) -> float:
 
 
 def final_answer_match(pred_final: str, gt: str, answer_format: str) -> int:
-    gt_norm = str(gt).strip()
-    pred_norm = str(pred_final).strip()
-    return int(pred_norm == gt_norm)
+    return int(answers_match(pred_final, gt, answer_format))
 
 
 def summarize(df: pd.DataFrame) -> dict:
@@ -75,7 +73,8 @@ def evaluate(results_file: str) -> pd.DataFrame:
         prediction = row.get("prediction", "")
         gt_answer = str(row.get("gt_answer", "")).strip()
         answer_format = row.get("answer_format", "other")
-        final_answer = row.get("final_answer") or extract_final_answer(prediction, answer_format)
+        # Always re-read the prediction: a stored final_answer may come from an older parser.
+        final_answer = extract_final_answer(prediction, answer_format)
         is_error = int(str(prediction).startswith("ERROR:"))
 
         if is_error:

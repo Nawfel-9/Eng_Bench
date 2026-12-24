@@ -308,7 +308,7 @@ llama-server `
 python run_benchmark.py --model qwen3vl8b --backend llama-server --server-url http://127.0.0.1:8080/v1
 ```
 
-Runs are resumable by default. Existing result rows are skipped, and progress is written after each sample. `llama-server` results use `results/<model_key>_server_results.json`.
+Runs are resumable by default. Successful rows are skipped, failed rows are retried, and progress is written after each sample. `llama-server` results use `results/<model_key>_<quant>_<split>_server_results.json`.
 
 ### 7.4 Answer extraction (`scripts/benchmark_utils.py`)
 
@@ -338,7 +338,7 @@ Computed by `evaluate_results.py`:
 | **ROUGE-L** | Longest common subsequence F-measure |
 | **Error Rate** | Percentage of samples that returned an error |
 
-Results per sample are saved to `results/<model_key>_results.json` for `llama-cpp-python` or `results/<model_key>_server_results.json` for `llama-server`, and scored CSV files are written by `evaluate_results.py`.
+Results per sample are saved to `results/<model_key>_<quant>_<split>_results.json` for `llama-cpp-python` or `results/<model_key>_<quant>_<split>_server_results.json` for `llama-server`, and scored CSV files are written by `evaluate_results.py`.
 
 ---
 
@@ -357,7 +357,7 @@ python scripts/split_dataset.py
 
 # Step 3 — smoke test on 20 samples with the fastest model
 python run_benchmark.py --model qwen3vl4b --split EEE_Bench/dev_split.csv --max 20
-python evaluate_results.py --results results/qwen3vl4b_results.json
+python evaluate_results.py --results results/qwen3vl8b_Q8_0_test_split_results.json
 
 # Step 4 — full benchmark, one model at a time (lightest to heaviest)
 python run_benchmark.py --model qwen3vl4b --split EEE_Bench/test_split.csv
@@ -605,7 +605,7 @@ python scripts/split_dataset.py
 
 # 4. Sanity check (20 samples, fastest model)
 python run_benchmark.py --model qwen3vl4b --max 20
-python evaluate_results.py --results results/qwen3vl4b_results.json
+python evaluate_results.py --results results/qwen3vl8b_Q8_0_test_split_results.json
 
 # 5. Full benchmark (lightest to heaviest)
 python run_benchmark.py --model qwen3vl4b --split EEE_Bench/test_split.csv
